@@ -1,0 +1,245 @@
+/* ══════════════════════════════════════════════════════════════
+   style.css - dùng chung cho index / note / project / lab.
+   MỘT hệ bo góc: khung 16, ảnh 12, nút 12. Không có pill.
+   MỘT màu nhấn --pop, cùng tông ở cả hai chủ đề.
+   Chủ đề khoá ở <html data-theme>, không mục nào tự lật.
+   ══════════════════════════════════════════════════════════════ */
+/* ── TỰ HOST FONT (chưa bật) ───────────────────────────────────
+   Hiện trang vẫn gọi Be Vietnam Pro từ Google Fonts qua thẻ <link>.
+   Muốn bỏ hẳn phụ thuộc bên ngoài thì làm ba bước:
+     1. Tải 4 file .woff2 (300/400/500/700, tập ký tự vietnamese + latin)
+        từ Google Fonts, bỏ vào thư mục fonts/ cạnh file này.
+     2. Bỏ ba dòng <link ... fonts.googleapis.com ...> trong cả 5 file .html.
+     3. Xoá dấu chú thích của khối dưới đây.
+   Nhớ kiểm lại mấy chữ nhiều dấu: ữ ỗ ẫ ợ ằ.
+
+@font-face{font-family:"Be Vietnam Pro";font-style:normal;font-weight:300;font-display:swap;
+  src:url(fonts/be-vietnam-pro-300.woff2) format("woff2")}
+@font-face{font-family:"Be Vietnam Pro";font-style:normal;font-weight:400;font-display:swap;
+  src:url(fonts/be-vietnam-pro-400.woff2) format("woff2")}
+@font-face{font-family:"Be Vietnam Pro";font-style:normal;font-weight:500;font-display:swap;
+  src:url(fonts/be-vietnam-pro-500.woff2) format("woff2")}
+@font-face{font-family:"Be Vietnam Pro";font-style:normal;font-weight:700;font-display:swap;
+  src:url(fonts/be-vietnam-pro-700.woff2) format("woff2")}
+─────────────────────────────────────────────────────────────── */
+:root{
+  /* Nền tối nhưng KHÔNG phải đen: nhích lên khoảng 8% độ sáng và ngả xanh lam
+     một chút, nên chữ trắng bớt chói mà vẫn giữ được không khí tối. */
+  --bg:#1e2029; --card:#272a35; --line:#373b49;
+  --ink:#e9eaee; --mute:#a2a6b2; --faint:#949aa8;
+  --pop:#5ecf9e; --shadow:rgba(0,0,0,.40);
+  --bit:rgba(94,207,158,.85);
+  --r-box:16px; --r-img:12px; --r-ctl:12px;
+  --f:"Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --e:cubic-bezier(.16,1,.3,1);
+}
+[data-theme="light"]{
+  --bg:#f3f3f1; --card:#fbfbfa; --line:#e2e2de;
+  --ink:#1b1c20; --mute:#5f636c; --faint:#666b75;
+  --pop:#0b7a54; --shadow:rgba(40,42,50,.10);
+  --bit:rgba(11,122,84,.85);
+}
+*{box-sizing:border-box}
+/* Không hiện thanh cuộn ở mép phải. Trang vẫn cuộn được bằng chuột và bàn phím,
+   chỉ là thanh cuộn không chiếm chỗ nữa. Việc này cũng khiến innerWidth bằng
+   clientWidth, nên không còn sai lệch toạ độ như lỗi Settings trước đó. */
+html{scrollbar-width:none}
+html::-webkit-scrollbar{width:0;height:0}
+body{
+  margin:0;background:var(--bg);color:var(--ink);
+  font:300 15.5px/1.65 var(--f);-webkit-font-smoothing:antialiased;
+  transition:background .35s var(--e),color .35s var(--e);
+}
+/* Trang chủ gói gọn đúng một màn hình: hero co giãn, chân trang bám đáy. */
+body.fit{height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+body.fit .page{flex:1;display:flex;align-items:center;min-height:0}
+body.fit footer{padding:0 0 20px;flex:0 0 auto}
+@media(max-width:900px){ body.fit{height:auto;overflow:visible;display:block} }
+/* Màn quá thấp thì thà cho cuộn còn hơn cắt cụt mất chân trang. Ảnh cao 452px
+   nên dưới khoảng 620px là không nhét vừa nữa. */
+@media(max-height:620px){ body.fit{height:auto;overflow:visible;display:block} }
+h1,h2{margin:0;font-weight:700;letter-spacing:-.02em;line-height:1.15}
+.page{position:relative;z-index:1;max-width:1000px;margin:0 auto;padding:0 20px}
+
+/* ── nền: số 0/1 hiện quanh con trỏ ─────────────────────────── */
+/* Lưới số 0/1 CỐ ĐỊNH, chỉ hiện phần quanh con trỏ, kiểu soi đèn pin.
+   Vẽ bằng canvas: vị trí và giá trị từng số đặt một lần, mỗi khung chỉ tô
+   khoảng 30 số nằm trong vòng sáng, nên gần như không tốn gì. */
+/* z-index 0: nằm trên màu nền nhưng DƯỚI mọi nội dung, nên mấy số 0/1 chỉ
+   thấy ở khoảng trống, không đè lên ảnh hay lên thẻ thông tin. */
+#bits{position:fixed;inset:0;z-index:0;pointer-events:none}
+#ruler{position:absolute;width:1cm;height:0;visibility:hidden;pointer-events:none}
+
+/* ── liên kết: gạch chân mọc từ phía con trỏ đi vào ─────────── */
+a{color:var(--pop);text-decoration:none;position:relative}
+/* mọi gạch chân đều chạy TRÁI SANG PHẢI, không đổi chiều theo hướng chuột vào */
+a::after{content:"";position:absolute;left:0;right:0;bottom:-2px;height:1px;background:currentColor;
+  transform:scaleX(0);transform-origin:left;transition:transform .38s var(--e)}
+a:hover::after,a:focus-visible::after{transform:scaleX(1)}
+
+/* ── nút sáng/tối: mặt trời / mặt trăng vẽ bằng CSS ────────────
+   Không viền, không nền riêng - hình nằm thẳng trên nền trang.
+   Vẽ bằng box-shadow chứ không dùng ảnh hay SVG, nên nó đổi màu
+   theo chủ đề mà không cần thay file. */
+.tog{position:fixed;top:20px;left:24px;z-index:30;
+  width:38px;height:38px;padding:0;border:0;background:none;cursor:pointer;
+  color:var(--faint);display:grid;place-items:center;
+  transition:color .25s var(--e),transform .5s var(--e)}
+.tog:hover{color:var(--pop)}
+.tog:active{transform:scale(.92)}
+.tog i{display:block}
+/* đang tối -> vẽ mặt trăng khuyết, đúng với cảnh đang thấy */
+[data-theme="dark"] .tog i{
+  width:19px;height:19px;border-radius:50%;background:transparent;
+  box-shadow:inset -6px -3px 0 0 currentColor}
+[data-theme="dark"] .tog:hover{transform:rotate(-18deg)}
+/* đang sáng -> vẽ mặt trời */
+[data-theme="light"] .tog i{
+  width:14px;height:14px;border-radius:50%;background:currentColor;
+  box-shadow:
+    0 -11px 0 -5px currentColor,  0 11px 0 -5px currentColor,
+    -11px 0 0 -5px currentColor,  11px 0 0 -5px currentColor,
+    -8px -8px 0 -5px currentColor, 8px 8px 0 -5px currentColor,
+    -8px 8px 0 -5px currentColor,  8px -8px 0 -5px currentColor}
+[data-theme="light"] .tog:hover{transform:rotate(40deg)}
+
+/* ── thanh điều hướng dọc ──────────────────────────────────── */
+.rail{position:fixed;top:50%;right:22px;transform:translateY(-50%);z-index:30;
+      display:flex;flex-direction:column;gap:8px}
+.rail a{
+  width:56px;min-height:46px;display:grid;place-items:center;
+  border:1px solid var(--line);border-radius:var(--r-ctl);
+  background:var(--card);color:var(--mute);cursor:pointer;
+  font:500 10px/1.2 var(--f);text-align:center;padding:4px;
+  transition:color .22s var(--e),border-color .22s var(--e),transform .35s var(--e)}
+.rail a::after{display:none}
+.rail a:hover{color:var(--ink);border-color:var(--faint);transform:translateX(-3px)}
+.rail a:active{transform:translateX(-3px) scale(.97)}
+.rail a[aria-current="page"]{color:var(--pop);border-color:var(--pop)}
+
+@media(max-width:900px){
+  .rail{top:auto;bottom:0;right:0;left:0;transform:none;flex-direction:row;
+        justify-content:center;gap:6px;padding:9px 10px;background:var(--card);border-top:1px solid var(--line)}
+  .rail a:hover{transform:none}
+  .tog{top:12px;left:14px}
+  body{padding-bottom:74px}
+}
+
+/* ── trang chủ ──────────────────────────────────────────────── */
+.hero{width:100%;display:flex;align-items:center;padding:24px 0}
+/* stretch: hai khối cao bằng nhau nên thẳng cả mép trên lẫn mép dưới. */
+.profile{display:grid;grid-template-columns:360px minmax(0,1fr);gap:30px;width:100%;align-items:stretch}
+.shot{position:relative;
+  border-radius:var(--r-img);perspective:900px;
+  transition:transform .45s var(--e)}
+/* Nâng lên do CSS lo (mượt), xoay do JS lo trên thẻ con.
+   Trước đây nhét cả hai vào một transform nên lúc JS tiếp quản bị nhảy một cái.
+   Nền lót và bóng đổ nằm ở .shot3d chứ không ở .shot: để trên .shot thì lúc ảnh
+   nghiêng đi sẽ lòi ra một mảng chữ nhật đứng yên phía sau. */
+.shot3d{position:relative;border-radius:inherit;will-change:transform;
+  background:var(--line);box-shadow:0 16px 40px var(--shadow);
+  transition:box-shadow .45s var(--e)}
+.shot.up .shot3d{box-shadow:0 26px 55px var(--shadow)}
+.shot img{display:block;width:100%;height:100%;object-fit:cover;min-height:452px;
+  border-radius:var(--r-img);position:relative;z-index:1}
+/* Không còn viền kẻ quanh ảnh. Chỉ còn ĐÚNG một đốm sáng nằm sau thẻ, ngay chỗ
+   con trỏ; ảnh che phần giữa nên cái nhìn thấy là phần hắt ra ngoài mép. */
+.shot3d::before{content:"";--halo:30px;
+  position:absolute;inset:calc(-1 * var(--halo));
+  border-radius:calc(var(--r-img) + var(--halo));
+  pointer-events:none;z-index:0;opacity:0;transition:opacity .45s var(--e);
+  /* Hộp này rộng hơn ảnh đúng --halo mỗi bên, nên tâm đốm sáng phải cộng thêm
+     --halo thì mới trùng con trỏ. Thiếu phép cộng này là đốm sáng lệch lên
+     trái đúng 46px - chính là lỗi bạn thấy. */
+  /* Nhiều chặng màu để sáng giảm dần rõ rệt: lõi đậm, ra xa nhạt hẳn.
+     Bán kính lớn (260px) nên vệt sáng chạy dài dọc mép ảnh, còn dải nhìn thấy
+     thì hẹp vì --halo chỉ 30px. */
+  background:radial-gradient(260px circle at
+      calc(var(--glow-x,50%) + var(--halo)) calc(var(--glow-y,50%) + var(--halo)),
+    color-mix(in srgb,var(--pop) 92%,transparent) 0%,
+    color-mix(in srgb,var(--pop) 52%,transparent) 16%,
+    color-mix(in srgb,var(--pop) 22%,transparent) 36%,
+    color-mix(in srgb,var(--pop) 7%,transparent)  58%, transparent 80%);
+  filter:blur(9px)}
+.shot.up .shot3d::before{opacity:1}
+
+.info{background:var(--card);border:1px solid var(--line);border-radius:var(--r-box);
+  padding:32px 34px;display:flex;flex-direction:column;justify-content:center;
+  box-shadow:0 16px 40px var(--shadow);
+  transition:background .35s var(--e),border-color .35s var(--e)}
+.info h1{font-size:clamp(1.7rem,3.4vw,2.2rem);margin-bottom:22px}
+[data-kin] span{display:inline-block;will-change:transform;transition:transform .45s var(--e),color .45s var(--e)}
+[data-kin].live span{transition:transform .1s linear,color .25s linear}
+
+.rows{display:flex;flex-direction:column;gap:11px}
+.row{display:grid;grid-template-columns:74px minmax(0,1fr);gap:14px;align-items:baseline}
+/* 4 dòng thông tin: rê vào thì trượt nhẹ sang phải và mọc một vạch màu nhấn bên trái */
+.rows .row{position:relative;transition:transform .32s var(--e)}
+.rows .row::before{content:"";position:absolute;left:-14px;top:2px;bottom:2px;width:2px;
+  background:var(--pop);border-radius:2px;transform:scaleY(0);transform-origin:center;
+  transition:transform .32s var(--e)}
+.rows .row:hover{transform:translateX(7px)}
+.rows .row:hover::before{transform:scaleY(1)}
+.rows .row dt,.rows .row dd{transition:color .32s var(--e)}
+.rows .row:hover dt{color:var(--pop)}
+.row dt{margin:0;font:400 11.5px/1.6 var(--mono);color:var(--faint);letter-spacing:.04em}
+.row dd{margin:0;color:var(--ink)}
+.rule{height:1px;background:var(--line);margin:22px 0}
+.links{display:flex;flex-direction:column;gap:9px}
+@media(max-width:820px){
+  .profile{grid-template-columns:1fr;gap:18px}
+  .shot{margin-top:0}
+  .shot img{min-height:280px}
+  /* Quầng sáng thò ra 46px mỗi bên; ở khổ hẹp thẻ chiếm gần hết bề ngang nên nó
+     đẩy trang rộng ra 26px, sinh thanh cuộn ngang. Máy cảm ứng vốn không bật
+     quầng sáng (cần con trỏ chuột), nên bỏ hẳn ở đây là gọn nhất. */
+  .shot3d::before{display:none}
+  .info{padding:26px 22px}
+  .hero{padding:88px 0 30px}
+}
+
+/* ── trang con: note / project / lab ────────────────────────── */
+.sub{padding:88px 0 70px;max-width:720px}
+.sub h1{font-size:clamp(1.5rem,3vw,2rem);margin-bottom:8px}
+.sub .lead{color:var(--mute);margin:0 0 34px;max-width:56ch}
+.entry{padding:20px 0;border-bottom:1px solid var(--line)}
+.entry:last-of-type{border-bottom:0}
+.entry .t{display:flex;gap:14px;align-items:baseline;justify-content:space-between}
+.entry .t b{font-weight:500;font-size:16.5px}
+.entry .t span{font:400 11px/1.6 var(--mono);color:var(--faint);white-space:nowrap}
+.entry p{margin:6px 0 0;color:var(--mute);font-size:14.5px;max-width:60ch}
+.back{display:inline-block;margin-top:34px;font:400 13px/1 var(--mono)}
+/* Trang chưa có gì thì nói thẳng là chưa có gì, hơn là để mấy dòng bấm không đi đâu. */
+.empty{color:var(--mute);border:1px dashed var(--line);border-radius:var(--r-box);
+  padding:26px 24px;margin:0}
+footer{padding:0 0 46px;text-align:center;color:var(--faint);font-size:12.5px;
+  position:relative;z-index:1}   /* nếu không thì lưới số 0/1 phủ lên chữ */
+
+/* ── vào trang ─────────────────────────────────────────────── */
+html.js .rv{opacity:0;transform:translateY(14px)}
+html.js .rv.in{opacity:1;transform:none;transition:opacity .65s var(--e),transform .65s var(--e)}
+@media(prefers-reduced-motion:reduce){
+  html.js .rv{opacity:1;transform:none}
+  #bits{display:none}
+  .shot3d::before{display:none}
+  *{transition-duration:.01ms!important;animation:none!important}
+}
+:focus-visible{outline:2px solid var(--pop);outline-offset:3px}
+
+/* ── chuyển trang ──────────────────────────────────────────────
+   Trình duyệt nào không hiểu @view-transition thì bỏ qua cả khối,
+   trang vẫn nhảy như thường - không có gì hỏng. */
+@view-transition{navigation:auto}
+::view-transition-old(root){animation:vt-out .22s var(--e) both}
+::view-transition-new(root){animation:vt-in .30s var(--e) both}
+@keyframes vt-out{to{opacity:0;transform:translateY(-6px)}}
+@keyframes vt-in{from{opacity:0;transform:translateY(10px)}}
+@media(prefers-reduced-motion:reduce){
+  ::view-transition-old(root),::view-transition-new(root){animation:none}
+}
+
+/* Cú nâng avatar phải đặt SAU và ngang độ ưu tiên với html.js .rv.in, vì luật
+   hiện-dần-khi-cuộn đặt transform:none với độ ưu tiên (0,3,1). Viết .shot.up
+   trơn (0,2,0) thì bị nó đè và avatar không nâng lên chút nào. */
+html.js .shot.up{transform:translateY(-12px) scale(1.09)}   /* phóng to trước, xoay sau */

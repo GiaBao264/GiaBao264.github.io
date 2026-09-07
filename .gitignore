@@ -1,0 +1,7 @@
+# rác của hệ điều hành
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# chỗ để tạm trước khi xoá, đừng đẩy lên
+_to_delete/
