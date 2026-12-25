@@ -1,4 +1,18 @@
 // Sáu hình dự án và cây đàn. Luật chơi nằm ở logic.js.
+
+// Tiếng đàn, dùng chung với tai nghe trên bàn. k: số nửa cung tính từ đô giữa
+let am, loa;
+function tieng(k) {
+  am ??= new (window.AudioContext || window.webkitAudioContext)();
+  if (!loa) { loa = am.createDynamicsCompressor(); loa.connect(am.destination); }
+  am.resume();
+  const t = am.currentTime, f = 261.63 * 2 ** (k / 12);
+  [[1, .5, 1.8], [2, .16, 1.1], [3, .07, .6], [4, .03, .35]].forEach(([h, to, dai]) => {
+    const o = am.createOscillator(), g = am.createGain(); o.frequency.value = f * h;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(to * .5, t + .006); g.gain.exponentialRampToValueAtTime(.0001, t + dai);
+    o.connect(g).connect(loa); o.start(t); o.stop(t + dai);
+  });
+}
 const nghi = ms => new Promise(r => setTimeout(r, IT_DONG ? 0 : ms));
 
 /* ── RacoTeX ── */
@@ -197,17 +211,8 @@ const nghi = ms => new Promise(r => setTimeout(r, IT_DONG ? 0 : ms));
     if (den) n.style.left = trang / TRANG * 100 + '%'; else trang++;
     phim[k] = n; hop.append(n);
   }
-  let am, loa;
   const danh = k => {
-    am ??= new (window.AudioContext || window.webkitAudioContext)();
-    if (!loa) { loa = am.createDynamicsCompressor(); loa.connect(am.destination); }
-    am.resume();
-    const t = am.currentTime, f = 261.63 * 2 ** (k / 12);
-    [[1, .5, 1.8], [2, .16, 1.1], [3, .07, .6], [4, .03, .35]].forEach(([h, to, dai]) => {
-      const o = am.createOscillator(), g = am.createGain(); o.frequency.value = f * h;
-      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(to * .5, t + .006); g.gain.exponentialRampToValueAtTime(.0001, t + dai);
-      o.connect(g).connect(loa); o.start(t); o.stop(t + dai);
-    });
+    tieng(k);
     const n = phim[k]; n.classList.add('an'); setTimeout(() => n.classList.remove('an'), 170);
     if (IT_DONG) return;
     const v = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); v.setAttribute('viewBox', '0 0 40 56'); v.setAttribute('class', 'not');

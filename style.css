@@ -3,6 +3,8 @@
 @font-face{font-family:Brygada;font-style:italic;font-weight:400 700;font-display:swap;src:url(fonts/brygada-nghieng-viet.woff2) format('woff2');unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB}
 @font-face{font-family:Brygada;font-style:italic;font-weight:400 700;font-display:swap;src:url(fonts/brygada-nghieng-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+2122}
 :root{--nen:#f4ecd9;--muc:#2a2032;--phu:#5d5063;--la:#8fa353;--troi:#9db2ea;--den:#f2b03d;--hong:#ee9a8e;--giay:#fffaf0;--den-muc:#2a2032;--ra:cubic-bezier(.16,1,.3,1)}
+/* Nền theo mùa; tắt đèn thì về nền tối chung */
+.xuan{--nen:#fbe3d6;--mua:#f39aa8}.ha{--nen:#f6eebf;--mua:#f2b03d}.thu{--nen:#f0dcc0;--phu:#574a5c;--mua:#d9773f}.dong{--nen:#c9d9e6;--phu:#4a4458;--mua:#6f8fdc}
 .toi{--nen:#22233d;--muc:#f7eeda;--phu:#c3bdd0;--la:#6f8641;--troi:#5a70b8;--hong:#c8675f;--den:#d08e24}
 *{box-sizing:border-box;margin:0}
 html{scroll-behavior:smooth;scrollbar-color:var(--la) var(--nen);-webkit-text-size-adjust:100%}
@@ -12,6 +14,8 @@ a,button,input,textarea{color:inherit;font:inherit;-webkit-tap-highlight-color:t
 button{cursor:pointer;touch-action:manipulation}
 :focus-visible{outline:3px solid var(--muc);outline-offset:3px;border-radius:10px}
 main{position:relative}
+#roi{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+.xuan .khoi,.ha .khoi{display:none}
 [hidden]{display:none!important}
 .le{padding-inline:clamp(20px,6vw,96px)}
 h1,h2{font-weight:600;letter-spacing:-.025em;text-wrap:balance}
@@ -19,7 +23,7 @@ h1,h2{font-weight:600;letter-spacing:-.025em;text-wrap:balance}
 .mau{transition:fill .7s}
 
 /* Đầu trang */
-header{display:flex;justify-content:space-between;align-items:center;height:80px}
+header{position:relative;z-index:1;display:flex;justify-content:space-between;align-items:center;height:80px}
 header a{display:inline-flex;align-items:center;min-height:44px;text-decoration:none}
 header nav{display:flex;gap:28px}
 header nav a,.lien{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px}
@@ -48,9 +52,53 @@ h1 span{display:inline-block;padding-block:.14em;margin-block:-.14em}
 .bong{background:var(--giay);color:#2a2032;border:3px solid #2a2032;border-radius:22px 24px 22px 6px;padding:8px 18px;font-size:1.125rem;line-height:1.35;width:max-content;max-width:min(17em,78vw);text-wrap:balance}
 #bong{position:absolute;z-index:3;translate:0 -100%;transform-origin:0 100%}
 
+/* Cái bàn sống */
+.cam{cursor:grab;touch-action:none}
+.cam:active{cursor:grabbing}
+.cham{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.rung,.tach,.dao{transform-box:fill-box;transform-origin:50% 100%}
+.day-keo{transform-box:fill-box;transform-origin:50% 0}
+.mu,.xay{transform-box:fill-box;transform-origin:50% 60%}
+.xay{transform-origin:50% 100%}
+#clawd,#clawd-hinh{transform-box:fill-box;transform-origin:50% 100%}
+#clawd-hinh{--g:.7px}
+.tuyet{fill:#fffaf0;stroke:var(--muc);stroke-width:3.5;stroke-linejoin:round}
+.not-nhac{fill:var(--muc)}
+.bao-mo{opacity:0;transition:opacity .2s}.mo-bao .bao-mo{opacity:1}
+.nuoc{transform-box:fill-box;transform-origin:50% 100%;transition:transform .5s var(--ra)}
+#tho{transform:translateY(100px);transition:transform .7s var(--ra)}
+.co-tho #tho{transform:none}
+.canh-chuon{transform-box:fill-box;transform-origin:50% 100%}
+/* Cầm đèn ông sao: chỗ đèn sáng, xung quanh tối lại */
+#soi{--dam:.42;position:fixed;inset:0;z-index:5;pointer-events:none;opacity:0;transition:opacity .6s;background:radial-gradient(circle clamp(170px,24vw,330px) at var(--sx,50%) var(--sy,50%),rgba(247,217,76,.26),rgba(247,200,90,.12) 45%,rgba(16,15,38,var(--dam)))}
+.toi #soi{--dam:.9}
+.dang-soi #soi{opacity:1}
+.meo-nhin .mat-mo{visibility:visible}.meo-nhin .mat-nham{visibility:hidden}
+.canh .nheo .mat{animation:none;transform-box:fill-box;transform-origin:center;transform:scaleY(.15)}
+.bong-den.tat{animation:none!important;fill-opacity:.12}
+.clawd-cam .tay-clawd{transform:translateY(-3px)}
+.z{fill:none;stroke:var(--muc);stroke-width:.7;stroke-linecap:round;stroke-linejoin:round;visibility:hidden}
+.clawd-ngu .z{visibility:visible}
+.canh .clawd-ngu .mat-clawd,.clawd-ngu .mat-clawd{animation:none;transform-box:fill-box;transform-origin:center;transform:scaleY(.25)}
+
 /* Nét bút chạy suốt trang */
 #duong{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:2}
 #duong path{fill:none;stroke:var(--muc);stroke-linecap:round;stroke-linejoin:round;transition:stroke .7s}
+
+/* Tờ lịch treo tường: bấm là sang mùa sau */
+.lich{position:absolute;right:clamp(20px,6vw,96px);top:14px;width:172px;padding:44px 0 12px;display:grid;justify-items:center;gap:4px;border:3.5px solid #2a2032;border-radius:12px 15px 17px 13px;background:linear-gradient(var(--mua) 29px,#2a2032 29px 32.5px,#fffaf0 32.5px);color:#2a2032;rotate:2.5deg;transition:rotate .35s var(--ra),translate .35s var(--ra)}
+.lich::before{content:"";position:absolute;top:-13px;left:34px;right:34px;height:26px;border:solid #2a2032;border-width:0 5px;border-radius:3px}
+.lich:hover{rotate:-1deg;translate:0 3px}
+.lich:active{translate:0 6px}
+.lich b{font-size:2.75rem;line-height:1.05;font-weight:600;letter-spacing:-.02em}
+.lich svg{width:76px;height:76px;overflow:visible}
+.lich path{stroke:#2a2032;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.lich i{font-size:1.0625rem}
+/* Món chú Claude làm */
+.nac{transform-box:fill-box;transform-origin:50% 100%}
+.xay path{shape-rendering:crispEdges}
+.xay .day-dieu{shape-rendering:auto}
+.dieu{transform-box:fill-box;transform-origin:50% 40%}
 
 /* Về mình */
 .ve-minh{padding-block:clamp(90px,16vh,170px) 0}
@@ -65,7 +113,7 @@ mark svg path{fill:none;stroke-width:6;stroke-linecap:round;stroke-dasharray:1 2
 
 /* Thẻ dự án */
 .cac-the{padding-top:clamp(240px,42vh,400px);display:grid;gap:clamp(200px,30vh,280px)}
-.the{scroll-margin-top:60px}
+.the{scroll-margin-top:116px}
 .vien{position:relative;isolation:isolate;border-radius:44px;color:var(--den-muc)}
 .vien::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:var(--mau);clip-path:circle(var(--loang,150%) at 50% 0)}
 .toi .vien::before,.hop-dan::before{clip-path:none}
@@ -85,6 +133,17 @@ h2{font-size:clamp(2.75rem,5.4vw,5rem);line-height:1.04}
 .chon button:hover,.mui button:hover{background:#2a2032;color:#fffaf0}
 .chon button:active,.mui button:active{transform:scale(.95)}
 .chon p{font-size:1.125rem;font-style:italic}
+
+/* Chú Claude đi cùng: đứng trên mép thẻ */
+.di-cung{--o:5.4px;position:absolute;z-index:2;translate:0 -100%;color:#2a2032}
+.di-cung[hidden]{display:none}
+.di-cung button{display:block;border:0;padding:0;background:none;border-radius:14px}
+.di-cung span{display:block;clip-path:inset(-60px -60px 0)}
+.di-cung span svg{display:block;width:calc(24*var(--o));height:calc(15*var(--o));overflow:visible;shape-rendering:crispEdges}
+.di-cung button:hover .tay-phai{transform:translateY(-1px)}
+.di-cung .bong{position:absolute;bottom:calc(100% + 10px);left:0;transform-origin:0 100%}
+.phai .bong{left:auto;right:0;border-radius:24px 22px 6px 22px;transform-origin:100% 100%}
+.cho{margin-top:118px}
 
 /* RacoTeX */
 #tex{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:stretch}
@@ -202,17 +261,27 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;bac
 /* Màn dọc: khung hình khớp với viewBox trong app.js */
 @media (max-width:760px),(max-aspect-ratio:4/5){
  .loi{margin-block:auto}
- .canh svg{height:56.3vw}
+ .canh svg{height:54.1vw}
+ #cay .net,.tai-nghe .net{stroke-width:9}
+}
+@media (max-width:760px),(max-height:500px){
+ .lich{width:108px;padding:31px 0 5px;gap:0;background:linear-gradient(var(--mua) 19px,#2a2032 19px 22px,#fffaf0 22px)}
+ .lich::before{top:-10px;left:22px;right:22px;height:19px;border-width:0 4px}
+ .lich b{font-size:1.5rem}
+ .lich svg{width:38px;height:38px}
+ .lich i{font-size:1rem;line-height:1.3}
 }
 @media (max-width:760px){
+ .di-cung{--o:4.6px}
+ .lich{top:auto;bottom:-56px}
  .canh .net{stroke-width:6}
+ #cay .net,.tai-nghe .net{stroke-width:11}
  .canh{margin-bottom:40px}
  .the,.nguoc{grid-template-columns:minmax(0,1fr);gap:32px;padding:30px 22px 26px}
  .vien{border-radius:32px}
  .nguoc .ke{order:0}
  .ke h2+p{font-size:1.25rem}
  .cac-the{gap:170px}
- .tai-nghe{display:none}
  .hop-dan{padding-inline:12px}
  .chon{gap:8px}
  .chon button{padding:0 11px;font-size:1.0625rem}
@@ -220,20 +289,40 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;bac
  .phim-dan .den-dan{width:7%}
  #cam-on{font-size:120px}
 }
+@media (max-width:760px) and (max-height:600px){
+ .lich{bottom:-26px}
+ .lich svg{width:26px;height:26px}
+ .lich i{display:none}
+}
 @media (prefers-reduced-motion:no-preference){
  .ve .canh [pathLength]{stroke-dasharray:1 2;animation:ve var(--t,.5s) var(--d,0s) cubic-bezier(.45,.1,.35,1) both}
  .ve .mau.hien{animation:tomau .7s var(--d,0s) var(--ra) both;transform-box:fill-box;transform-origin:50% 100%}
  .ve h1 span{animation:quet .8s calc(var(--i)*.13s) var(--ra) both}
  .ban path{animation:ve .35s ease-out both}
  .ban path+path{animation-delay:.18s}
- #clawd{animation:di 14s 3.4s linear infinite alternate}
  .chan{animation:buoc .5s steps(1) infinite}
  .chan+.chan{animation-delay:-.25s}
  .mat-clawd{transform-box:fill-box;transform-origin:center;animation:chop 4.3s infinite}
- .goi-clawd #clawd,.goi-clawd .chan{animation-play-state:paused}
+ .clawd-dung .chan{animation-play-state:paused}
+ .clawd-chay .chan{animation-duration:.24s}
+ .clawd-cam .chan{animation-duration:.14s}
+ .di-cung .chan{animation:none}
+ .mach .minh{animation:nhay .45s 2 var(--ra)}
+ .mach .tay-phai{animation:gio .25s 8 alternate steps(2)}
+ .gat{animation:gat .55s ease-in-out infinite alternate}
+ .clawd-ngu .z{animation:z 2.4s ease-in-out infinite}
+ .clawd-ngu .z+.z{animation-delay:.5s}
+ .canh:has(#nut-tuyet:hover) .tuyet-u{animation:gat .3s 2 alternate}
  .goi-clawd #clawd-hinh{animation:nhay .5s 3 var(--ra)}
  .goi-clawd .tay-clawd{animation:gio .25s 6 alternate steps(2)}
- .khoi{animation:khoi 3.2s ease-in-out infinite alternate}
+ .ha .la-cay{animation-duration:1.7s}
+ .canh-chuon{animation:dap .09s linear infinite alternate}
+ .dau .canh-chuon{animation-duration:1.1s}
+ .hao{animation:nhap 1.3s ease-in-out infinite alternate}
+ ::view-transition-old(root){animation:none}
+ ::view-transition-new(root){animation:lo .9s cubic-bezier(.3,0,.2,1)}
+ .bong-den{animation:nhap 1.6s ease-in-out infinite alternate}
+ .khoi{transform-box:fill-box;transform-origin:50% 100%;animation:khoi 3.2s ease-in-out infinite alternate}
  .khoi+.khoi{animation-delay:-1.4s}
  .la-cay{animation:lay 5s 3s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 100%}
  .mat{animation:tomau .7s 1.9s var(--ra) both,chop 5s 4s infinite;transform-box:fill-box;transform-origin:center!important}
@@ -247,7 +336,11 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;bac
 @keyframes ve{0%{stroke-dashoffset:1.02;opacity:0}1%{opacity:1}100%{stroke-dashoffset:0;opacity:1}}
 @keyframes tomau{from{transform:scale(.6);clip-path:inset(100% 0 0 0)}to{transform:none;clip-path:inset(-10%)}}
 @keyframes quet{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 -5% 0 0)}}
-@keyframes di{to{transform:translateX(33px)}}
+@keyframes lo{from{clip-path:circle(0 at var(--lx) var(--ly))}to{clip-path:circle(150% at var(--lx) var(--ly))}}
+@keyframes dap{to{transform:scaleY(.45)}}
+@keyframes nhap{from{fill-opacity:.35}}
+@keyframes gat{to{translate:0 var(--g,4px)}}
+@keyframes z{0%{opacity:0;translate:-1px 2px}40%,70%{opacity:1}100%{opacity:0;translate:2px -3px}}
 @keyframes buoc{50%{transform:translateY(-1px)}}
 @keyframes nhay{40%{transform:translateY(-4px)}}
 @keyframes gio{to{transform:translateY(-3px)}}
@@ -259,6 +352,7 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;border-radius:50%;bac
 @keyframes vay{to{transform:rotate(-16deg)}}
 @keyframes lac{25%{translate:-7px}50%{translate:6px}75%{translate:-4px}}
 @media (max-width:350px){
+ h1{font-size:3rem}
  .goi{display:none}
  .mat-sau{font-size:.8125rem;padding:4px}
 }

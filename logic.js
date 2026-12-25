@@ -117,4 +117,36 @@ function mayDanh(b, n) {
   return nhat;
 }
 
-if (typeof module !== 'undefined') module.exports = { texRaMathML, BAN_DO, lan, conNen, toiDich, tim, giaiKhoi, VU_AN, suyRa, coNam, mayDanh };
+/* ── Đồ trên bàn: rơi, nảy, ném. y tăng xuống dưới, đơn vị/giây ── */
+const HUT = 2100;
+// đi một bước s giây; true khi đã nằm yên trên mặt san
+function roiXuong(v, s, san) {
+  v.vy += HUT * s; v.x += v.vx * s; v.y += v.vy * s;
+  if (v.y < san) return false;
+  v.y = san;
+  if (v.vy < 150) { v.vx = v.vy = 0; return true; }
+  v.vy *= -(v.nay ?? .4); v.vx *= .6;
+  return false;
+}
+// vận tốc để từ (x, y) tới (tx, ty) sau t giây
+const nemToi = (x, y, tx, ty, t) => [(tx - x) / t, (ty - y) / t - HUT * t / 2];
+// mau: [mili giây, x, y] của ngón tay. Chỉ tính 90ms cuối: dừng tay rồi mới thả thì không văng
+function tocDoTay(mau, luc) {
+  const m = mau.filter(p => luc - p[0] < 90), a = m[0], b = m.at(-1), t = m.length > 1 ? Math.max(8, b[0] - a[0]) / 1000 : 0;
+  if (!t) return [0, 0];
+  const vx = (b[1] - a[1]) / t, vy = (b[2] - a[2]) / t, k = Math.min(1, 2600 / (Math.hypot(vx, vy) || 1));
+  return [vx * k, vy * k];
+}
+const vungNao = (ds, x, y) => ds.find(v => x >= v.x && x <= v.x + v.w && y >= v.y && y <= v.y + v.h);
+
+/* ── Mùa: tính theo giờ Việt Nam. Trả về [mùa] hoặc [mùa, dịp lễ] ── */
+// shortcut: dùng âm lịch Trung Quốc có sẵn trong trình duyệt, vài năm lệch lịch Việt một ngày; chỉ xê dịch ngày bắt đầu dịp Tết
+function muaNao(luc) {
+  const ngay = lich => Object.fromEntries(new Intl.DateTimeFormat('en-u-ca-' + lich, { timeZone: 'Asia/Ho_Chi_Minh', month: 'numeric', day: 'numeric' }).formatToParts(luc).map(p => [p.type, parseInt(p.value)]));
+  const { month: t, day: n } = ngay('gregory'), am = ngay('chinese');
+  if (am.month === 1 || (am.month === 12 && am.day >= 23)) return ['xuan', 'tet']; // 23 tháng Chạp tới hết tháng Giêng
+  if (t === 12 || (t === 1 && n === 1)) return ['dong', 'noel'];
+  return [t >= 2 && t <= 4 ? 'xuan' : t >= 5 && t <= 7 ? 'ha' : t >= 8 && t <= 10 ? 'thu' : 'dong'];
+}
+
+if (typeof module !== 'undefined') module.exports = { texRaMathML, BAN_DO, lan, conNen, toiDich, tim, giaiKhoi, VU_AN, suyRa, coNam, mayDanh, muaNao, HUT, roiXuong, nemToi, tocDoTay, vungNao };

@@ -14,14 +14,19 @@ $('#nut-den').onclick = e => {
   const t = goc.classList.toggle('toi');
   e.currentTarget.setAttribute('aria-pressed', t);
   $('#goi').textContent = t ? 'sáng lại nào' : GOI;
-  $('meta[name=theme-color]').content = t ? '#22233d' : '#f4ecd9';
+  $('meta[name=theme-color]').content = getComputedStyle(goc).getPropertyValue('--nen').trim();
 };
 let hetNoi, dong;
+// đặt chữ vào bong bóng, ôm sát chữ cả khi xuống hai dòng
+function omChu(b, chu) {
+  b.textContent = chu; b.style.animation = 'none'; b.style.width = '';
+  const r = document.createRange(); r.selectNodeContents(b); b.style.width = Math.ceil(r.getBoundingClientRect().width) + 43 + 'px'; b.style.animation = '';
+}
 // xong: việc dọn lại khi bong bóng tắt hoặc bị câu khác chen ngang
 function noi(chu, x, y, xong) {
   clearTimeout(hetNoi); dong?.(); dong = xong;
   const b = $('#bong'), [px, py] = diem(x, y), g = b.parentNode.getBoundingClientRect(), m = chinh.getBoundingClientRect();
-  b.hidden = true; b.textContent = chu; void b.offsetWidth; b.hidden = false;
+  b.hidden = false; omChu(b, chu);
   b.style.top = py + m.y - g.y + 'px';
   b.style.left = Math.max(12, Math.min(px, m.width - b.offsetWidth - 12)) + 'px';
   hetNoi = setTimeout(() => { b.hidden = true; dong?.(); dong = null; }, 3200);
@@ -29,14 +34,8 @@ function noi(chu, x, y, xong) {
 const CHUYEN = ['Claude ơi, sao nó lại lỗi?', 'À, thiếu dấu chấm phẩy.', 'Trên máy mình thì chạy mà.', 'Con mèo hơi nặng nhưng mình quen rồi.'];
 let luot = 0;
 $('#nut-may').onclick = () => { noi(CHUYEN[luot++ % CHUYEN.length], 880, 210); };
-$('#nut-meo').onclick = () => { noi('Meo?', 866, 96, () => $('#meo').classList.remove('meo-day')); $('#meo').classList.add('meo-day'); };
-const DAP = ['Để mình xem thử nhé.', 'Tìm ra lỗi rồi!', 'Nghỉ tay uống cà phê đi Bảo.'];
-let luotDap = 0;
-$('#nut-clawd').onclick = () => {
-  const x = new DOMMatrix(getComputedStyle($('#clawd')).transform).e; // đang đi tới đâu
-  noi(DAP[luotDap++ % DAP.length], 636 + 6 * (x + 12), 316, () => canh.classList.remove('goi-clawd'));
-  void canh.getBoundingClientRect(); canh.classList.add('goi-clawd');
-};
+const meoDay = chu => { noi(chu, 866, 96, () => $('#meo').classList.remove('meo-day')); $('#meo').classList.add('meo-day'); };
+$('#nut-meo').onclick = () => meoDay('Meo?');
 if (!IT_DONG) addEventListener('pointermove', e => {
   const m = $('#mat'), r = m.getBoundingClientRect(), x = e.clientX - r.x - r.width / 2, y = e.clientY - r.y - r.height / 2, d = Math.hypot(x, y) || 1, k = Math.min(14, d / 20);
   m.setAttribute('transform', `translate(${x / d * k} ${y / d * k})`);
@@ -72,10 +71,10 @@ const diem = (x, y) => { const p = new DOMPoint(x, y).matrixTransform(canh.getSc
 const oTrong = el => { const g = chinh.getBoundingClientRect(), t = el.getBoundingClientRect(); return { x: t.x - g.x, y: t.y - g.y, w: t.width, h: t.height }; };
 
 function doLai() {
-  canh.setAttribute('viewBox', DOC.matches ? '640 50 710 400' : '0 50 1440 400');
+  canh.setAttribute('viewBox', DOC.matches ? '610 50 740 400' : '0 50 1440 400');
   const g = chinh.getBoundingClientRect(), b = canh.parentNode.getBoundingClientRect(), le = canh.getScreenCTM().a;
   const dat = (el, x, y, w, h) => { const p = diem(x, y); el.style.left = p[0] + g.x - b.x + 'px'; el.style.top = p[1] + g.y - b.y + 'px'; if (w) { el.style.width = w * le + 'px'; el.style.height = h * le + 'px'; } };
-  dat($('#nut-den'), 1056, 92, 140, 200); dat($('#nut-may'), 646, 180, 246, 206); dat($('#nut-meo'), 690, 92, 184, 84); dat($('#nut-clawd'), 632, 314, 304, 90);
+  dat($('#nut-den'), 1056, 92, 140, 200); dat($('#nut-may'), 646, 180, 246, 206); dat($('#nut-meo'), 690, 92, 184, 84);
   dat($('#goi'), ...(innerWidth > 1000 ? [1206, 104] : [1150, 78]));
 
   const H = innerHeight, cuoiTrang = goc.scrollHeight - H, day = goc.scrollTop + g.y, d = [];
