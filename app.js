@@ -1,335 +1,132 @@
-/* ══════════════════════════════════════════════════════════════
-   app.js - dùng chung cho cả 5 trang.
-   KHÔNG sửa chữ ở đây. Mọi nội dung nằm trong content.js.
-   File này lo: dựng trang từ content.js, chủ đề sáng tối, hiệu ứng con trỏ.
-   ══════════════════════════════════════════════════════════════ */
-const FINE   = matchMedia('(pointer:fine)').matches;
-const REDUCE = matchMedia('(prefers-reduced-motion:reduce)').matches;
-const RICH   = FINE && !REDUCE;
+// Khung trang: bàn làm việc, nét bút chạy suốt trang, chữ sáng dần.
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const IT_DONG = matchMedia('(prefers-reduced-motion:reduce)').matches, HEP = matchMedia('(max-width:760px)'), DOC = matchMedia('(max-width:760px),(max-aspect-ratio:4/5)');
+const kep = v => Math.max(0, Math.min(1, v));
+const khiThay = (el, viec, muc = .5) => new IntersectionObserver((m, q) => { if (m.some(e => e.isIntersecting)) { q.disconnect(); viec(); } }, { threshold: muc }).observe(el);
+const goc = document.documentElement, chinh = $('main'), canh = $('#canh');
+goc.classList.add('ve');
+setTimeout(() => goc.classList.remove('ve'), 3800); // vẽ xong thì bỏ nét đứt, để lại nét liền
 
-/* ── 0. DỰNG TRANG TỪ content.js ────────────────────────────────
-   Phải chạy TRƯỚC mọi thứ khác, vì mấy phần dưới đi tìm .rv, [data-kin]…
-   mà những thứ đó do chính hàm này tạo ra. */
-(function build(){
-  if(typeof CONTENT === 'undefined') return;      /* quên nạp content.js thì thôi */
-  const C = CONTENT, page = document.body.dataset.page, root = document.getElementById('root');
-
-  const el = (tag, cls) => { const e = document.createElement(tag); if(cls) e.className = cls; return e; };
-  function a(text, url){
-    if(!url) { const b = el('span'); b.textContent = text; return b; }
-    const n = document.createElement('a');
-    n.textContent = text; n.href = url;
-    if(/^https?:/.test(url)){ n.target = '_blank'; n.rel = 'noopener'; }
-    return n;
-  }
-  function pair(list){                              /* dùng chung cho rows và links */
-    const dl = el('dl', 'rows');
-    for(const it of list){
-      const row = el('div', 'row');
-      const dt = el('dt'); dt.textContent = it.k;
-      const dd = el('dd');
-      dd.appendChild(it.url ? a(it.v, it.url) : document.createTextNode(it.v));
-      row.append(dt, dd); dl.appendChild(row);
-    }
-    return dl;
-  }
-
-  /* tiêu đề tab + mô tả cho Google */
-  const meta = document.querySelector('meta[name="description"]');
-  if(page === 'home'){
-    document.title = C.name;
-    if(meta) meta.content = C.about;
-  } else if(C.pages[page]){
-    document.title = C.pages[page].title + ' - ' + C.name;
-    if(meta) meta.content = C.pages[page].lead;
-  }
-
-  /* chân trang, giống nhau ở mọi trang */
-  const foot = document.getElementById('foot');
-  if(foot){
-    foot.append('\u00A9 ' + C.footer.year + ' ', a(C.footer.name, C.footer.url));
-  }
-
-  if(!root) return;
-
-  if(page === 'home'){
-    const shot = el('div', 'shot rv'); shot.style.transitionDelay = '.05s';
-    const d3 = el('div', 'shot3d');
-    const img = document.createElement('img');
-    img.alt = C.photoAlt || ''; img.width = 600; img.height = 760; img.src = C.photo;
-    /* ảnh hỏng thì giữ nguyên chỗ trống chứ đừng để bố cục sụp */
-    img.onerror = function(){ this.parentElement.style.minHeight = '452px'; this.remove(); };
-    d3.appendChild(img); shot.appendChild(d3);
-
-    const info = el('div', 'info rv'); info.style.transitionDelay = '.12s';
-    const h1 = el('h1'); const sp = el('span');
-    sp.id = 'title'; sp.setAttribute('data-kin', ''); sp.textContent = C.hello;
-    h1.appendChild(sp);
-    info.append(h1, pair(C.rows), el('div', 'rule'));
-    const lk = pair(C.links); lk.className = 'links';
-    info.appendChild(lk);
-
-    root.append(shot, info);
-  } else {
-    const P = C.pages[page]; if(!P) return;
-    const h1 = el('h1', 'rv'); h1.setAttribute('data-kin', ''); h1.textContent = P.title;
-    const lead = el('p', 'lead rv'); lead.textContent = P.lead;
-    const box = el('div', 'rv'); box.style.transitionDelay = '.06s';
-
-    if(P.items && P.items.length){
-      for(const it of P.items){
-        const e = el('div', 'entry'), t = el('div', 't'), b = el('b'), m = el('span'), p = el('p');
-        b.appendChild(a(it.name, it.url));
-        m.textContent = it.meta || '';
-        p.textContent = it.desc || '';
-        t.append(b, m); e.append(t, p); box.appendChild(e);
-      }
-    } else if(P.empty){
-      const p = el('p', 'empty'); p.textContent = P.empty; box.appendChild(p);
-    }
-
-    const back = el('a', 'back rv'); back.href = 'index.html'; back.textContent = C.back;
-    root.append(h1, lead, box, back);
-  }
-})();
-
-/* ── 1. TÁCH TIÊU ĐỀ THÀNH TỪNG KÝ TỰ ──────────────────────────
-   Mọi tiêu đề cần hiệu ứng đều mang [data-kin]: #title ở trang chủ
-   và <h1> ở ba trang con. */
-const KIN = [...document.querySelectorAll('[data-kin]')];
-
-function splitTitle(){
-  for(const el of KIN){
-    const s = el.textContent; el.textContent = '';
-    for(const ch of s){                     /* tiếng Việt dạng NFC: mỗi chữ có dấu vẫn là 1 ký tự */
-      if(ch === ' '){                       /* khoảng trắng để nguyên dạng text node.
-                                               Bọc nó trong <span display:inline-block> thì
-                                               trình duyệt gộp mất, chữ dính liền nhau. */
-        el.appendChild(document.createTextNode(' '));
-        continue;
-      }
-      const sp = document.createElement('span');
-      sp.textContent = ch;
-      el.appendChild(sp);
-    }
-  }
+/* ── Bàn làm việc ── */
+const GOI = matchMedia('(hover:none)').matches ? 'chạm vào đèn thử xem' : 'kéo dây đèn thử xem';
+$('#goi').textContent = GOI;
+$('#nut-den').onclick = e => {
+  const t = goc.classList.toggle('toi');
+  e.currentTarget.setAttribute('aria-pressed', t);
+  $('#goi').textContent = t ? 'sáng lại nào' : GOI;
+  $('meta[name=theme-color]').content = t ? '#22233d' : '#f4ecd9';
+};
+let hetNoi, dong;
+// xong: việc dọn lại khi bong bóng tắt hoặc bị câu khác chen ngang
+function noi(chu, x, y, xong) {
+  clearTimeout(hetNoi); dong?.(); dong = xong;
+  const b = $('#bong'), [px, py] = diem(x, y), g = b.parentNode.getBoundingClientRect(), m = chinh.getBoundingClientRect();
+  b.hidden = true; b.textContent = chu; void b.offsetWidth; b.hidden = false;
+  b.style.top = py + m.y - g.y + 'px';
+  b.style.left = Math.max(12, Math.min(px, m.width - b.offsetWidth - 12)) + 'px';
+  hetNoi = setTimeout(() => { b.hidden = true; dong?.(); dong = null; }, 3200);
 }
-splitTitle();
+const CHUYEN = ['Claude ơi, sao nó lại lỗi?', 'À, thiếu dấu chấm phẩy.', 'Trên máy mình thì chạy mà.', 'Con mèo hơi nặng nhưng mình quen rồi.'];
+let luot = 0;
+$('#nut-may').onclick = () => { noi(CHUYEN[luot++ % CHUYEN.length], 880, 210); };
+$('#nut-meo').onclick = () => { noi('Meo?', 866, 96, () => $('#meo').classList.remove('meo-day')); $('#meo').classList.add('meo-day'); };
+const DAP = ['Để mình xem thử nhé.', 'Tìm ra lỗi rồi!', 'Nghỉ tay uống cà phê đi Bảo.'];
+let luotDap = 0;
+$('#nut-clawd').onclick = () => {
+  const x = new DOMMatrix(getComputedStyle($('#clawd')).transform).e; // đang đi tới đâu
+  noi(DAP[luotDap++ % DAP.length], 636 + 6 * (x + 12), 316, () => canh.classList.remove('goi-clawd'));
+  void canh.getBoundingClientRect(); canh.classList.add('goi-clawd');
+};
+if (!IT_DONG) addEventListener('pointermove', e => {
+  const m = $('#mat'), r = m.getBoundingClientRect(), x = e.clientX - r.x - r.width / 2, y = e.clientY - r.y - r.height / 2, d = Math.hypot(x, y) || 1, k = Math.min(14, d / 20);
+  m.setAttribute('transform', `translate(${x / d * k} ${y / d * k})`);
+}, { passive: true });
 
-/* ── 2. CHỦ ĐỀ (dark mặc định; đặt sớm trong <head> để khỏi chớp) ──
-   Nút là hình mặt trời / mặt trăng vẽ bằng CSS, không viền không nền. */
-const tog = document.getElementById('tog');
-function setTheme(t){
-  document.documentElement.dataset.theme = t;
-  if(tog) tog.setAttribute('aria-label', t === 'dark' ? 'Switch to light' : 'Switch to dark');
-  const m = document.querySelector('meta[name="theme-color"]');
-  if(m) m.content = t === 'dark' ? '#1e2029' : '#f3f3f1';
-  try{ localStorage.setItem('theme', t); }catch(e){}
-  document.dispatchEvent(new CustomEvent('themechange'));
-}
-setTheme(document.documentElement.dataset.theme || 'dark');
-if(tog) tog.addEventListener('click', ()=>{
-  setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
-});
-
-/* ── 3. ĐÁNH DẤU TRANG ĐANG MỞ ─────────────────────────────── */
-(function(){
-  const here = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
-  document.querySelectorAll('.rail a').forEach(a=>{
-    const t = (a.getAttribute('href')||'').split('/').pop().toLowerCase();
-    if(t === here) a.setAttribute('aria-current','page');
+// Nhóm nhiều nút (bàn caro, đàn): Tab vào một lần, mũi tên đi bên trong
+function phimMuiTen(hop, cot) {
+  hop.addEventListener('keydown', e => {
+    const buoc = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -cot, ArrowDown: cot }[e.key];
+    if (!buoc) return;
+    e.preventDefault();
+    const ds = [...hop.querySelectorAll('button')], i = ds.indexOf(document.activeElement), n = ds[i + buoc];
+    if (n) { ds[i].tabIndex = -1; n.tabIndex = 0; n.focus(); }
   });
-})();
+}
 
-/* Gạch chân luôn chạy trái sang phải, xử lý hoàn toàn trong CSS. */
+/* ── Chữ sáng dần, bút gạch chân ── */
+const NET = { gach: ['0 0 200 14', 'M3 9C50 3 90 12 130 6S180 8 197 5'], song: ['0 0 100 16', 'M3 9C12 1 18 15 28 8S44 2 52 9S68 14 76 7S90 4 97 9'], khoanh: ['0 0 120 60', 'M70 5C24 0 2 18 5 34C8 54 58 60 92 52C122 44 122 14 88 6C70 2 44 4 30 10'] };
+for (const m of $$('#chu mark')) {
+  const [vb, d] = NET[m.className];
+  m.insertAdjacentHTML('beforeend', `<svg viewBox="${vb}" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="${d}"/></svg>`);
+}
+const chu = [];
+for (const n of [...$('#chu').childNodes]) {
+  if (n.nodeType !== 3) { chu.push(n); n.classList.add('tu'); continue; }
+  n.replaceWith(...n.data.split(/(\s+)/).filter(Boolean).map(t => { if (!t.trim()) return t; const s = document.createElement('span'); s.className = 'tu'; s.textContent = t; chu.push(s); return s; }));
+}
 
-/* ── 4. HIỆN DẦN KHI CUỘN ──────────────────────────────────── */
-const io = new IntersectionObserver(es=>es.forEach(e=>{
-  if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); }
-}), {threshold:.1, rootMargin:'0px 0px -5% 0px'});
-document.querySelectorAll('.rv').forEach(e=>io.observe(e));
+/* ── Nét bút: từ bàn làm việc, vòng quanh từng thẻ, tới lời cảm ơn ── */
+const VIEN = $$('.vien'), duong = $('#duong');
+let doan = [];
+const diem = (x, y) => { const p = new DOMPoint(x, y).matrixTransform(canh.getScreenCTM()), g = chinh.getBoundingClientRect(); return [p.x - g.x, p.y - g.y]; };
+const oTrong = el => { const g = chinh.getBoundingClientRect(), t = el.getBoundingClientRect(); return { x: t.x - g.x, y: t.y - g.y, w: t.width, h: t.height }; };
 
-if(RICH){
-  /* ── 5. AVATAR: nổi lên TRƯỚC, xoay + đốm sáng SAU ──
-     Quy toạ độ về hộp GỐC (offsetWidth) chứ không lấy thẳng rect đã scale. */
-  const shot = document.querySelector('.shot');
-  const shot3d = shot && shot.querySelector('.shot3d');
-  if(shot && shot3d){
-    const MAX = 9;                       /* góc nghiêng tối đa, độ */
-    let tx=0, ty=0, cx=0, cy=0;          /* góc mong muốn và góc hiện tại */
-    let canTilt=false, tid=null, raf=null;
+function doLai() {
+  canh.setAttribute('viewBox', DOC.matches ? '640 50 710 400' : '0 50 1440 400');
+  const g = chinh.getBoundingClientRect(), b = canh.parentNode.getBoundingClientRect(), le = canh.getScreenCTM().a;
+  const dat = (el, x, y, w, h) => { const p = diem(x, y); el.style.left = p[0] + g.x - b.x + 'px'; el.style.top = p[1] + g.y - b.y + 'px'; if (w) { el.style.width = w * le + 'px'; el.style.height = h * le + 'px'; } };
+  dat($('#nut-den'), 1056, 92, 140, 200); dat($('#nut-may'), 646, 180, 246, 206); dat($('#nut-meo'), 690, 92, 184, 84); dat($('#nut-clawd'), 632, 314, 304, 90);
+  dat($('#goi'), ...(innerWidth > 1000 ? [1206, 104] : [1150, 78]));
 
-    function loop(){
-      cx += (tx-cx)*0.16;  cy += (ty-cy)*0.16;      /* nội suy: hết giật, hết khựng */
-      shot3d.style.transform = `rotateX(${cy.toFixed(2)}deg) rotateY(${cx.toFixed(2)}deg)`;
-      if(Math.abs(tx-cx)>0.02 || Math.abs(ty-cy)>0.02){ raf=requestAnimationFrame(loop); }
-      else { raf=null; }
+  const H = innerHeight, cuoiTrang = goc.scrollHeight - H, day = goc.scrollTop + g.y, d = [];
+  const o = VIEN.map(oTrong), r = HEP.matches ? 32 : 44;
+  const vao = i => day + o[i].y - H * .8, ra = i => day + o[i].y - H * .14;
+
+  // từ bàn xuống lề phải, thắt một vòng rồi vào thẻ đầu
+  const [x, y] = diem(1344, 440), m0 = o[0].x + o[0].w / 2, y0 = o[0].y, s = Math.min(90, g.width * .12), c = y0 - Math.max(150, H * .22), xp = Math.min(x, g.width - 12);
+  d.push([`M${x} ${y}C${x + s * .15} ${y + 60} ${xp} ${y + 60} ${xp} ${y + 160}V${c - s * 1.4}C${xp} ${c} ${xp - s * .4} ${c + s * .5} ${xp - s * 1.2} ${c + s * .5}S${xp - s * 2.1} ${c - s * .8} ${xp - s * 1.35} ${c - s * .8}S${xp - s * .9} ${c + s * .6} ${xp - s * 2} ${c + s * .6}S${m0 + s * 1.6} ${y0} ${m0} ${y0}`, Math.max(0, day + y - H), vao(0) + H * .12]);
+
+  o.forEach((t, i) => {
+    const k = i % 2 ? -1 : 1, m = t.x + t.w / 2, w = t.w / 2, y = t.y, b = y + t.h, X = v => m + k * v, A = `A${r} ${r} 0 0 ${k > 0 ? 0 : 1} `;
+    // viền thẻ, vẽ xong thì màu loang kín
+    d.push([`M${m} ${y}H${X(-w + r)}${A}${X(-w)} ${y + r}V${b - r}${A}${X(-w + r)} ${b}H${X(w - r)}${A}${X(w)} ${b - r}V${y + r}${A}${X(w - r)} ${y}H${m}`, vao(i) + H * .12, ra(i), VIEN[i]]);
+    const n = o[i + 1];
+    if (n) {
+      const q = -k, Y = v => m + q * v, e = n.y - b, a = Math.min(120, g.width * .2);
+      d.push([`M${m} ${b}C${m} ${b + e * .5} ${Y(a * .5)} ${b + e * .78} ${Y(a * 1.2)} ${b + e * .62}S${Y(a * 1.1)} ${b + e * .14} ${Y(a * .7)} ${b + e * .34}S${Y(a * 1.3)} ${n.y} ${m} ${n.y}`, Math.max(ra(i), day + b - H * .9), vao(i + 1) + H * .12]);
     }
-    const kick = ()=>{ if(!raf) raf=requestAnimationFrame(loop); };
+  });
 
-    shot.addEventListener('pointerenter', ()=>{
-      shot.classList.add('up');                      /* bước 1: nâng, do CSS lo */
-      clearTimeout(tid);
-      tid = setTimeout(()=>{ canTilt = true; }, 320);/* bước 2: xong mới cho xoay */
-    });
-    shot.addEventListener('pointermove', e=>{
-      const w = shot.offsetWidth, h = shot.offsetHeight;
-      const r = shot.getBoundingClientRect();
-      const x = (e.clientX - r.left) / r.width  * w;  /* quy về toạ độ hộp GỐC */
-      const y = (e.clientY - r.top)  / r.height * h;
-      shot.style.setProperty('--glow-x', x + 'px');
-      shot.style.setProperty('--glow-y', y + 'px');
-      if(!canTilt) return;
-      tx = ((x - w/2) / (w/2)) *  MAX;
-      ty = ((y - h/2) / (h/2)) * -MAX;
-      kick();
-    });
-    shot.addEventListener('pointerleave', ()=>{
-      clearTimeout(tid); canTilt = false;
-      shot.classList.remove('up');
-      tx = 0; ty = 0; kick();                        /* xoay về 0 cũng mượt, không giật về */
-    });
+  // từ đàn xuống, gạch chân lời cảm ơn
+  const p = o.at(-1), u = oTrong($('#cuoi-net')), pb = p.y + p.h, pm = p.x + p.w / 2, uy = u.y + 14, chuCuoi = oTrong($('#cam-on')), ph = Math.min(chuCuoi.x + chuCuoi.w + 36, g.width - 10);
+  d.push([`M${pm} ${pb}C${pm} ${pb + 90} ${ph} ${pb + 40} ${ph} ${pb + 150}V${uy - 60}C${ph} ${uy} ${u.x + u.w * .8} ${uy + 4} ${u.x + u.w * .6} ${uy}S${u.x + u.w * .1} ${uy - 8} ${u.x} ${uy + 6}C${u.x - 10} ${uy + 20} ${u.x + u.w * .5} ${uy + 10} ${u.x + u.w * .72} ${uy + 26}`, Math.max(ra(o.length - 1), day + pb - H * .9), cuoiTrang - 140]); // xong sớm một chút: thanh địa chỉ điện thoại thu lại thì không cuộn tới đáy cũ được
+
+  const day2 = (HEP.matches ? 6 : 4) * le;
+  duong.innerHTML = d.map(([p]) => `<path d="${p}" stroke-width="${day2}"/>`).join('');
+  doan = d.map(([, tu, den, vien], i) => { const net = duong.children[i], dai = net.getTotalLength() + 1; net.style.strokeDasharray = dai + ' ' + dai; return { net, dai, tu, den: Math.max(tu + 1, Math.min(den, cuoiTrang)), vien }; });
+  cuon();
+}
+function cuon() {
+  const y = goc.scrollTop;
+  for (const { net, dai, tu, den, vien } of doan) {
+    const p = IT_DONG ? 1 : kep((y - tu) / (den - tu));
+    net.style.strokeDashoffset = dai * (1 - p); net.style.visibility = p > 0 ? 'visible' : 'hidden';
+    vien?.style.setProperty('--loang', kep((p - .2) / .75) * 150 + '%');
   }
+  if (IT_DONG) return;
+  // đo hết rồi mới ghi, để cuộn không giật
+  chu.map(t => kep((innerHeight * .88 - t.getBoundingClientRect().y) / (innerHeight * .24))).forEach((p, i) => {
+    chu[i].style.opacity = .22 + .78 * p; chu[i].style.setProperty('--v', p > .9 ? 0 : 1.03);
+  });
+}
+let cho;
+addEventListener('scroll', () => { cho ??= requestAnimationFrame(() => { cho = null; cuon(); }); }, { passive: true });
+new ResizeObserver(doLai).observe(chinh);
+document.fonts.ready.then(doLai);
 
-  /* ── 6. TIÊU ĐỀ: từng ký tự nhấc lên khi con trỏ đi ngang ── */
-  for(const el of KIN){
-    el.addEventListener('pointermove', e=>{
-      el.classList.add('live');
-      for(const sp of el.children){
-        const r = sp.getBoundingClientRect();
-        const k = Math.max(0, 1 - Math.abs(e.clientX - (r.left + r.width/2)) / 110);
-        sp.style.transform = `translate3d(0,${(-k*9).toFixed(2)}px,0)`;
-        sp.style.color = k > .55 ? 'var(--pop)' : '';
-      }
-    });
-    el.addEventListener('pointerleave', ()=>{
-      el.classList.remove('live');
-      for(const sp of el.children){ sp.style.transform=''; sp.style.color=''; }
-    });
-  }
-
-  /* ── 7. NỀN: lưới số 0/1 soi bằng đèn pin, thỉnh thoảng tự đảo ──
-     Vị trí từng số cố định cho tới khi đổi kích thước cửa sổ. Mỗi khung chỉ tô
-     những số nằm trong vòng sáng quanh con trỏ, độ mờ giảm dần theo khoảng cách.
-     Khoảng cách và bán kính đo bằng một thước ẩn rộng đúng 1cm, không đoán pixel. */
-  const cv = document.getElementById('bits');
-  if(cv && cv.getContext){
-    const ctx = cv.getContext('2d');
-    const ruler = document.createElement('div');
-    ruler.id = 'ruler'; document.body.appendChild(ruler);
-    const CM = ruler.getBoundingClientRect().width || 37.8;
-    ruler.remove();
-
-    const STEP = CM * 0.40;          /* khoảng cách giữa hai số, khoảng 0.40cm.
-                                        Nới ra so với trước để chỗ phóng to nhất
-                                        chữ không chạm vào hàng bên cạnh. */
-    const R    = CM * 1.35;          /* bán kính vùng sáng, khoảng 1.35cm */
-    const BASE = 9;                  /* cỡ chữ ở rìa vòng sáng, px */
-    const MAG  = 2.20;               /* ngay dưới con trỏ thì to gấp bấy nhiêu lần */
-    const EASE = 0.22;               /* vòng sáng bám theo con trỏ mượt cỡ nào */
-    const MONO = 'px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
-    const FLIP_MS   = 230;           /* bao lâu đảo một lượt */
-    const FLIP_RATE = 0.26;          /* mỗi lượt đảo khoảng bao nhiêu phần số đang sáng */
-    let cells = [], W = 0, H = 0, dpr = 1;
-    let mx = -9999, my = -9999;      /* con trỏ thật */
-    let lx = -9999, ly = -9999;      /* tâm vòng sáng, chạy đuổi theo con trỏ */
-    let raf = null, lit = false;
-
-    /* Chỉ soi ở NỀN TRỐNG. Rê vào chữ, vào ảnh, vào nút Note/Project/Lab hay nút
-       sáng tối thì tắt hẳn lưới số.
-       Cách nhận biết: hỏi trình duyệt xem ngay dưới con trỏ là thẻ nào. Canvas có
-       pointer-events:none nên nó không bao giờ tự nhận, còn mấy thẻ bọc dưới đây
-       thì trong suốt, không phải nội dung, nên tính là nền. */
-    const WRAP = ['page','hero','profile'];
-    function onBackdrop(x, y){
-      const el = document.elementFromPoint(x, y);
-      if(!el || el === document.body || el === document.documentElement) return true;
-      return WRAP.some(c => el.classList.contains(c));
-    }
-
-    function build(){
-      dpr = Math.min(devicePixelRatio || 1, 2);
-      W = document.documentElement.clientWidth;
-      H = document.documentElement.clientHeight;
-      cv.width = W * dpr; cv.height = H * dpr;
-      cv.style.width = W + 'px'; cv.style.height = H + 'px';
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      /* đổi cỡ canvas là xoá sạch trạng thái, nên đặt lại căn chữ ở đây.
-         Cỡ chữ đặt riêng cho từng số trong draw(). */
-      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      cells = [];
-      for(let y = STEP/2; y < H; y += STEP)
-        for(let x = STEP/2; x < W; x += STEP)
-          cells.push({x, y, c: Math.random() < 0.5 ? '0' : '1'});
-    }
-
-    function colour(){
-      return getComputedStyle(document.documentElement).getPropertyValue('--pop').trim() || '#5ecf9e';
-    }
-    let pop = null;
-
-    function draw(){
-      ctx.clearRect(0, 0, W, H);
-      if(lx < -1000) return;
-      if(!pop) pop = colour();
-      for(const c of cells){
-        const dx = c.x - lx, dy = c.y - ly;
-        const d2 = dx*dx + dy*dy;
-        if(d2 > R*R) continue;                       /* ngoài vòng sáng thì bỏ qua */
-        const t = 1 - Math.sqrt(d2) / R;
-        /* kính lúp: càng gần con trỏ chữ càng to. Bình phương t để chỉ mấy số
-           sát con trỏ mới phồng lên rõ, ra ngoài thì về cỡ thường. */
-        ctx.font = (BASE * (1 + (MAG - 1) * t * t)).toFixed(1) + MONO;
-        ctx.globalAlpha = t * t * 0.85;              /* mờ dần ra mép, giống đèn pin */
-        ctx.fillStyle = pop;
-        ctx.fillText(c.c, c.x, c.y);
-      }
-      ctx.globalAlpha = 1;
-    }
-
-    /* Tâm vòng sáng KHÔNG nhảy thẳng tới con trỏ mà nội suy dần về phía nó, mỗi
-       khung đi 22% quãng còn lại. Nhờ vậy số phóng to / nhỏ lại theo một đường
-       cong liên tục thay vì giật từng nấc theo sự kiện chuột. */
-    function frame(){
-      raf = null;
-      if(lx < -1000){ ctx.clearRect(0, 0, W, H); lit = false; return; }
-      lit = onBackdrop(mx, my);
-      if(!lit){
-        ctx.clearRect(0, 0, W, H);
-        lx = mx; ly = my;      /* đứng sẵn ở chỗ con trỏ để lúc ra lại nền thì hiện ngay */
-        return;
-      }
-      const dx = mx - lx, dy = my - ly;
-      const moving = Math.abs(dx) > 0.25 || Math.abs(dy) > 0.25;
-      if(moving){ lx += dx * EASE; ly += dy * EASE; }
-      else { lx = mx; ly = my; }
-      draw();
-      if(moving) raf = requestAnimationFrame(frame);
-    }
-    const paint = ()=>{ if(!raf) raf = requestAnimationFrame(frame); };
-
-    /* Đảo 0 thành 1 và ngược lại. Chỉ đụng tới mấy ô ĐANG nằm trong vòng sáng:
-       đảo ô đang khuất thì không ai thấy, mà vẫn tốn công. */
-    setInterval(()=>{
-      if(document.hidden || !lit) return;
-      let touched = false;
-      for(const c of cells){
-        const dx = c.x - lx, dy = c.y - ly;
-        if(dx*dx + dy*dy > R*R) continue;
-        if(Math.random() < FLIP_RATE){ c.c = c.c === '0' ? '1' : '0'; touched = true; }
-      }
-      if(touched) paint();
-    }, FLIP_MS);
-
-    addEventListener('pointermove', e => {
-      mx = e.clientX; my = e.clientY;
-      if(lx < -1000){ lx = mx; ly = my; }   /* lần đầu thì hiện ngay, đừng bay từ ngoài vào */
-      paint();
-    }, {passive:true});
-    addEventListener('pointerleave', ()=>{ mx = my = lx = ly = -9999; paint(); });
-    addEventListener('resize', ()=>{ build(); paint(); });
-    document.addEventListener('themechange', ()=>{ pop = null; paint(); });
-
-    build();
-  }
+/* ── Lời cảm ơn tự viết ── */
+const camOn = $('#cam-on');
+if (!IT_DONG) {
+  Object.assign(camOn.style, { fill: 'transparent', strokeDasharray: '700 700', strokeDashoffset: 700 });
+  khiThay(camOn, () => { camOn.style.transition = 'stroke-dashoffset 2.6s ease-in-out, fill .9s 1.9s'; camOn.style.strokeDashoffset = 0; camOn.style.fill = 'var(--muc)'; }, .4);
 }

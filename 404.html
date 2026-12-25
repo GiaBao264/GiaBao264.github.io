@@ -1,44 +1,21 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="vi">
 <head>
 <meta charset="utf-8">
-<script>(function(){try{var t=localStorage.getItem('theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;}catch(e){}
-document.documentElement.classList.add('js');})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<!-- Hai dòng dưới do content.js ghi đè lúc chạy. Vẫn để sẵn ở đây vì mấy con bọ
-     quét link (Facebook, Zalo, Google) đọc HTML thô, không chạy JavaScript. -->
-<title>Not found - Bân</title>
-<meta name="description" content="This page does not exist.">
-<meta name="theme-color" content="#1e2029">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;700&display=swap" rel="stylesheet">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='11' fill='%235ecf9e'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="style.css">
+<title>Không thấy trang này</title>
+<style>
+@font-face{font-family:Brygada;font-weight:400 700;src:url(/fonts/brygada-dung-viet.woff2) format('woff2');unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB}
+@font-face{font-family:Brygada;font-weight:400 700;src:url(/fonts/brygada-dung-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F}
+body{margin:0;min-height:100svh;display:grid;place-content:center;justify-items:center;gap:20px;padding:24px;box-sizing:border-box;text-align:center;background:#f4ecd9;color:#2a2032;font:1.25rem/1.5 Brygada,Georgia,serif}
+h1{margin:0;font-size:clamp(2.5rem,8vw,4.5rem);line-height:1.1;font-weight:600}
+p{margin:0}
+a{display:inline-flex;align-items:center;min-height:52px;padding:0 26px;border-radius:26px;background:#2a2032;color:#f4ecd9;text-decoration:none;font-weight:600}
+</style>
 </head>
-<body data-page="notfound">
-<canvas id="bits" aria-hidden="true"></canvas>
-
-<!-- Nút sáng/tối: hình vẽ bằng CSS, không viền không nền. -->
-<button id="tog" class="tog" type="button" aria-label="Switch to light"><i></i></button>
-<!-- ▼ THANH ĐIỀU HƯỚNG: giống hệt ở cả 5 trang. Sửa menu thì sửa cả 5 file. ▼ -->
-<nav class="rail" aria-label="Site">
-  <a href="index.html">Home</a>
-  <a href="note.html">Note</a>
-  <a href="project.html">Project</a>
-  <a href="lab.html">Lab</a>
-</nav>
-<!-- ▲ hết phần dùng chung ▲ -->
-<noscript><div class="page"><p class="empty" style="margin:120px 0">
-This page builds itself from content.js, so it needs JavaScript.
-<a href="https://github.com/GiaBao264">github.com/GiaBao264</a>
-</p></div></noscript>
-<div class="page">
-  <main class="sub" id="root"></main>
-</div>
-<footer id="foot"></footer>
-<!-- content.js phải nạp TRƯỚC app.js: app.js dựng trang từ dữ liệu trong đó. -->
-<script src="content.js"></script>
-<script src="app.js"></script>
+<body>
+<h1>Trang này không còn nữa</h1>
+<p>Có thể link đã cũ. Trang chính vẫn ở đây.</p>
+<a href="/">Về trang của Bảo</a>
 </body>
 </html>

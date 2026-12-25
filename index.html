@@ -1,48 +1,180 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="vi">
 <head>
 <meta charset="utf-8">
-<script>(function(){try{var t=localStorage.getItem('theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t;}catch(e){}
-document.documentElement.classList.add('js');})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<!-- Hai dòng dưới do content.js ghi đè lúc chạy. Vẫn để sẵn ở đây vì mấy con bọ
-     quét link (Facebook, Zalo, Google) đọc HTML thô, không chạy JavaScript. -->
-<title>Bân</title>
-<meta name="description" content="Tran Huynh Gia Bao. CS student at FIT, HCMUS, in Ho Chi Minh City. Small tools and the notes that came out of building them.">
-<meta name="theme-color" content="#1e2029">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;700&display=swap" rel="stylesheet">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='11' fill='%235ecf9e'/%3E%3C/svg%3E">
+<title>Bảo, chỉ là một lập trình viên</title>
+<meta name="description" content="Trang của Bảo, sinh viên Công nghệ thông tin, Trường Đại học Khoa học tự nhiên, ĐHQG-HCM. Có sáu dự án, mỗi cái một bản thu nhỏ để bấm thử.">
+<meta property="og:title" content="Bảo, chỉ là một lập trình viên">
+<meta property="og:description" content="Sáu dự án thu nhỏ để bấm thử, và một cây đàn piano.">
+<meta name="theme-color" content="#f4ecd9">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='5' width='26' height='22' rx='5' fill='%239db2ea' stroke='%232a2032' stroke-width='2.5'/%3E%3Cpath d='M11 13v2M21 13v2M11 20c3 3 7 3 10 0' fill='none' stroke='%232a2032' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/brygada-dung-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 </head>
-<body class="fit" data-page="home">
-<canvas id="bits" aria-hidden="true"></canvas>
+<body>
+<main>
+<svg id="duong" aria-hidden="true"></svg>
 
-<!-- Nút sáng/tối: hình vẽ bằng CSS, không viền không nền. -->
-<button id="tog" class="tog" type="button" aria-label="Switch to light"><i></i></button>
-<!-- ▼ THANH ĐIỀU HƯỚNG: giống hệt ở cả 5 trang. Sửa menu thì sửa cả 5 file. ▼ -->
-<nav class="rail" aria-label="Site">
-  <a href="index.html">Home</a>
-  <a href="note.html">Note</a>
-  <a href="project.html">Project</a>
-  <a href="lab.html">Lab</a>
-</nav>
-<!-- ▲ hết phần dùng chung ▲ -->
-<noscript><div class="page"><p class="empty" style="margin:120px 0">
-This page builds itself from content.js, so it needs JavaScript.
-Without it: Bân, CS student at FIT, HCMUS, Ho Chi Minh City.
-<a href="https://github.com/GiaBao264">github.com/GiaBao264</a> ·
-<a href="mailto:gbgamer264@gmail.com">gbgamer264@gmail.com</a>
-</p></div></noscript>
-<div class="page">
-  <section class="hero">
-    <div class="profile" id="root"></div>
-  </section>
-</div>
-<footer id="foot"></footer>
-<!-- content.js phải nạp TRƯỚC app.js: app.js dựng trang từ dữ liệu trong đó. -->
-<script src="content.js"></script>
+<section class="mo" id="dau">
+ <header class="le"><a href="#dau" class="ten">Bảo</a><nav aria-label="Trang"><a href="#du-an">Dự án</a><a href="https://github.com/GiaBao264">GitHub</a></nav></header>
+ <div class="loi le">
+  <h1><span style="--i:0">Xin</span> <span style="--i:1">chào,</span><br><span style="--i:2">mình</span> <span style="--i:3">là</span> <span style="--i:4">Bảo.</span></h1>
+  <p>Chỉ là một lập trình viên.</p>
+  <a class="nut" href="#du-an"><span>Xem dự án</span></a>
+ </div>
+ <div class="canh">
+  <svg viewBox="0 50 1440 400" id="canh" preserveAspectRatio="xMidYMax meet" role="img" aria-label="Nét vẽ bàn làm việc: chậu cây, tai nghe, máy tính đang cười với con mèo ngủ trên nắp, chú Claude màu cam đi qua đi lại, tách cà phê và chiếc đèn">
+   <path class="mau hien" style="--d:2.7s;fill:var(--den);opacity:.55" d="M1068 198L1164 216L1200 398L920 398Z"/>
+   <path class="net" pathLength="1" style="--d:0s;--t:.4s" d="M-1400 402C-400 398 200 404 324 400"/>
+   <g transform="translate(110)">
+    <g class="la-cay">
+     <path class="mau hien" style="--d:.9s;fill:var(--la)" d="M262 178C235 158 225 118 250 78C278 108 286 148 262 178ZM259 268C220 270 182 244 170 204C212 204 250 228 259 268ZM260 238C300 236 336 208 346 166C306 168 268 194 260 238ZM260 303C295 304 328 288 344 254C308 254 272 270 260 303Z"/>
+     <path class="net" pathLength="1" style="--d:.6s;--t:.9s" d="M250 324C248 280 246 230 252 170C225 150 215 110 240 70C268 100 276 140 252 170M249 260C210 262 172 236 160 196C202 196 240 220 249 260M250 230C290 228 326 200 336 158C296 160 258 186 250 230M250 295C285 296 318 280 334 246C298 246 262 262 250 295"/>
+    </g>
+    <path class="mau hien" style="--d:.7s;fill:var(--hong)" d="M208 334C240 330 280 330 314 334C310 360 304 380 296 402L224 402C216 380 211 356 208 334Z"/>
+    <path class="net" pathLength="1" style="--d:.35s;--t:.5s" d="M214 400C208 378 202 352 198 326C230 322 270 322 304 326C300 352 294 378 286 400C262 403 236 402 214 400"/>
+   </g>
+   <path class="net" pathLength="1" style="--d:.9s;--t:.4s" d="M396 400C470 404 540 396 606 400"/>
+   <g class="tai-nghe"><path class="mau hien" style="--d:1.5s;fill:var(--hong)" d="M480 350C492 346 498 356 498 374C498 392 492 402 480 400C470 396 468 356 480 350ZM578 350C590 346 594 358 594 374C594 392 588 402 576 400C568 394 566 356 578 350Z"/>
+   <path class="net" pathLength="1" style="--d:1.2s;--t:.7s" d="M470 346C482 342 488 352 488 370C488 390 482 399 470 398C458 394 456 352 470 346C462 298 484 274 520 274C556 274 580 300 570 346C582 342 588 352 588 370C588 390 582 399 570 398C558 394 556 352 570 346M470 330C472 300 490 286 520 286C550 286 568 302 570 330"/></g>
+   <path class="mau hien" style="--d:1.5s;fill:var(--troi)" d="M660 180C740 176 820 176 902 180C905 250 903 320 900 386L660 386C656 320 655 250 660 180Z"/>
+   <path class="mau hien" style="--d:2s;fill:var(--giay)" d="M994 326C1020 322 1056 322 1084 326C1084 356 1080 380 1068 400L1010 400C998 380 994 356 994 326Z"/>
+   <path class="mau hien" style="--d:2.4s;fill:var(--la)" d="M1180 112C1158 100 1132 108 1118 128C1102 150 1086 176 1074 204C1106 222 1140 228 1174 222C1188 192 1194 158 1192 134C1192 124 1188 116 1180 112Z"/>
+   <path class="net" pathLength="1" style="--d:1.2s;--t:.7s" d="M606 400C604 390 612 386 624 386C720 384 820 385 918 386C930 386 936 392 932 401C820 404 700 403 606 400M650 386C646 320 644 250 648 188C650 172 660 168 674 168C740 165 810 166 870 168C886 168 892 176 892 190C895 250 893 320 890 386"/>
+   <g id="mat"><ellipse class="mat mau hien" style="--d:1.9s;fill:var(--muc)" cx="736" cy="268" rx="8" ry="12"/><ellipse class="mat mau hien" style="--d:1.9s;fill:var(--muc)" cx="806" cy="268" rx="8" ry="12"/>
+   <path class="net" pathLength="1" style="--d:1.8s;--t:.3s" d="M742 306C755 326 786 327 800 306"/></g>
+   <g id="meo">
+    <path class="mau hien" style="--d:2.2s;fill:var(--den)" d="M712 172C700 134 728 112 770 114C790 115 806 120 814 130L814 108L828 120C836 117 846 117 854 120L870 107L869 134C876 150 868 170 842 172Z"/>
+    <path class="net" pathLength="1" style="--d:2s;--t:.8s" d="M704 167C692 128 720 104 764 106C784 107 800 113 807 124C798 146 812 165 836 166C862 165 871 146 863 126L864 99L848 112C840 109 830 109 822 112L806 100L807 124"/>
+    <g class="mat-nham"><path class="net" pathLength="1" style="--d:2.6s;--t:.2s" d="M816 137C820 142 825 142 828 137M843 137C846 142 851 142 855 137"/></g>
+    <g class="mat-mo"><ellipse cx="822" cy="137" rx="4.5" ry="7" style="fill:var(--muc)"/><ellipse cx="849" cy="137" rx="4.5" ry="7" style="fill:var(--muc)"/></g>
+    <path class="net" pathLength="1" style="--d:2.7s;--t:.2s" d="M831 148L835 151L839 148"/>
+    <path class="net duoi" pathLength="1" style="--d:2.4s;--t:.4s" d="M712 164C690 172 682 198 694 216C702 226 712 220 709 210"/>
+   </g>
+   <path class="net" pathLength="1" style="--d:1.75s;--t:.6s" d="M932 401C960 399 985 402 1002 400C990 380 986 350 986 318C1010 314 1050 314 1076 318C1076 350 1072 380 1060 400C1040 403 1020 402 1002 400M1076 332C1104 326 1112 370 1070 372"/>
+   <g transform="translate(636 338) scale(6)"><g class="mau hien" style="--d:2.5s"><g id="clawd"><g id="clawd-hinh">
+    <path fill="#d97757" d="M2 0H13V8H2Z"/><path class="tay-clawd" fill="#d97757" d="M0 4H2.1V6H0ZM12.9 4H15V6H12.9Z"/>
+    <path class="chan" fill="#d97757" d="M3 7H4V10H3ZM9 7H10V10H9Z"/><path class="chan" fill="#d97757" d="M5 7H6V10H5ZM11 7H12V10H11Z"/>
+    <path class="mat-clawd" fill="#2a2032" d="M4 2H5V4H4ZM10 2H11V4H10Z"/>
+   </g></g></g></g>
+   <g class="khoi"><path class="net" pathLength="1" style="--d:2.3s;--t:.5s" d="M1012 296C1000 276 1026 262 1014 240"/></g>
+   <g class="khoi"><path class="net" pathLength="1" style="--d:2.4s;--t:.5s" d="M1044 296C1032 272 1060 262 1046 236"/></g>
+   <path class="net" pathLength="1" style="--d:2.1s;--t:.7s" d="M1060 400C1110 397 1150 403 1186 400C1188 380 1206 372 1226 372C1240 320 1262 270 1270 232C1240 190 1210 160 1178 134M1172 104C1150 92 1124 100 1110 120C1094 142 1078 168 1066 196C1098 214 1132 220 1166 214C1180 184 1186 150 1184 126C1184 116 1180 108 1172 104"/>
+   <g class="day-keo"><path class="net" pathLength="1" style="--d:2.7s;--t:.3s" d="M1146 218C1149 236 1144 250 1147 266"/><circle class="mau hien" style="--d:2.9s;fill:var(--muc)" cx="1147" cy="272" r="8"/></g>
+   <path class="net" pathLength="1" style="--d:2.7s;--t:.4s" d="M1226 372C1248 372 1264 382 1266 400C1300 397 1336 396 1344 440"/>
+  </svg>
+  <button class="cham" id="nut-may" aria-label="Bấm vào máy tính để nghe nó nói"></button>
+  <button class="cham" id="nut-clawd" aria-label="Gọi chú Claude"></button>
+  <button class="cham" id="nut-meo" aria-label="Gọi con mèo dậy"></button>
+  <button class="cham" id="nut-den" aria-pressed="false" aria-label="Kéo dây đèn để đổi nền sáng, tối"></button>
+  <span class="goi" id="goi" aria-hidden="true">kéo dây đèn thử xem</span>
+  <p class="bong" id="bong" role="status" hidden></p>
+ </div>
+</section>
+
+<section class="ve-minh le">
+ <p id="chu">Mình học <mark class="gach">Công nghệ thông tin</mark> ở Trường Đại học Khoa học tự nhiên, ĐHQG-HCM. Mình thích máy tính, <mark class="song">Claude</mark> <svg class="clawd-nho" viewBox="0 -3 15 13" aria-hidden="true"><use href="#clawd-hinh"/></svg> và <mark class="khoanh">piano</mark>. Bên dưới là sáu dự án mình đã và đang làm, mỗi cái có một bản thu nhỏ để bấm thử.</p>
+</section>
+
+<section class="cac-the le">
+ <article id="du-an" class="the vien" style="--mau:#f2b03d">
+  <div class="ke"><h2>RacoTeX</h2>
+   <p>Chỗ để viết tài liệu khoa học bằng LaTeX: mã và PDF nằm cạnh nhau, có trợ lý hiểu dự án, cộng tác và lịch sử phiên bản.</p>
+   <p class="nho">TypeScript. Đang ở bản 0.1.0.</p>
+   <p class="thu">Gõ thử vào ô mã, trang giấy sẽ hiện ra công thức.</p></div>
+  <div class="hinh" id="tex">
+   <div class="giay ma"><label for="o-tex">Mã LaTeX</label><textarea id="o-tex" rows="3" maxlength="90" spellcheck="false" autocapitalize="off" autocomplete="off">e^{i\pi} + 1 = 0</textarea>
+    <div class="chon" id="mau-tex"></div></div>
+   <div class="giay trang"><div id="ra-tex" aria-live="polite"></div><svg viewBox="0 0 200 60" preserveAspectRatio="none" aria-hidden="true"><path class="net" d="M4 8C60 5 130 11 196 7M4 28C70 32 120 25 180 29M4 49C40 46 80 52 120 48"/></svg></div>
+  </div>
+ </article>
+
+ <article class="the vien nguoc" style="--mau:#9db2ea">
+  <div class="ke"><h2>Noxaris</h2>
+   <p>Bot Discord lo việc vặt cho server: quản lý thành viên, nhắc việc, bình chọn, tổ chức sự kiện, tìm trong tài liệu.</p>
+   <p class="nho">TypeScript, PostgreSQL. Đang xây, chưa chạy chính thức.</p>
+   <p class="thu">Nó đang ngủ. Giao việc là nó dậy.</p></div>
+  <div class="hinh" id="bot">
+   <p class="bong loi-bot" id="loi-bot" role="status">Khò khò…</p>
+   <svg viewBox="0 0 360 300" aria-hidden="true">
+    <path class="mau" style="fill:#fffaf0" d="M112 84C160 78 214 78 262 84C270 112 270 148 262 176C214 182 160 182 112 176C104 148 104 112 112 84ZM138 200C170 196 206 196 238 200L246 284L130 284Z"/>
+    <path class="mau" style="fill:#f2b03d" d="M172 222L206 222L206 250L172 250Z"/>
+    <path class="net" d="M102 76C150 70 210 70 256 76C264 104 264 140 256 168C210 174 150 174 102 168C94 140 94 104 102 76M178 72C176 58 180 46 178 34M128 194C160 190 198 190 230 194L240 282L120 282ZM162 214L196 214L196 242L162 242ZM30 283C120 279 260 286 330 282M92 108C78 108 76 140 94 140M266 108C280 108 282 140 264 140"/>
+    <circle class="anten" cx="178" cy="26" r="9"/>
+    <g class="ngu"><path class="net" d="M134 122C140 130 150 130 156 122M202 122C208 130 218 130 224 122M170 150L188 150"/></g>
+    <g class="thuc"><ellipse cx="145" cy="118" rx="9" ry="14"/><ellipse cx="213" cy="118" rx="9" ry="14"/><path class="net" d="M160 142C170 156 188 156 198 142"/></g>
+    <path class="net" d="M126 212C100 222 88 244 92 268"/>
+    <g class="tay"><path class="net" d="M232 212C262 222 274 206 288 176M288 176C280 164 284 156 290 154M288 176C296 164 304 162 308 166"/></g>
+   </svg>
+   <div class="chon"><button data-loi="Rồi, 8 giờ tối mình gọi cả nhóm họp.">Nhắc việc</button><button data-loi="Ăn lẩu 7 phiếu, ăn phở 9 phiếu. Chốt phở!">Bình chọn</button><button data-loi="Đêm game thứ Bảy: 12 người đã ghi tên.">Sự kiện</button></div>
+  </div>
+ </article>
+
+ <article class="the vien" style="--mau:#a9bf68">
+  <div class="ke"><h2>Bloxorz 3D</h2>
+   <p>Game lăn khối tới đích, 33 màn. Bí thì để máy giải bằng BFS, DFS, UCS hoặc A*, rồi xem lại từng bước.</p>
+   <p class="nho">Python, Ursina. Đồ án nhóm 5 người, mình làm nhóm trưởng.</p>
+   <p class="thu">Lăn cho khối đứng thẳng vào ô màu vàng. Dùng nút hoặc phím mũi tên.</p></div>
+  <div class="hinh" id="blox" tabindex="0" role="group" aria-label="Bloxorz, lăn khối bằng phím mũi tên">
+   <svg id="ban-blox" role="img" aria-label="Bàn chơi lăn khối"></svg>
+   <div class="lai"><div class="mui" role="group" aria-label="Lăn khối">
+     <button data-d="T" aria-label="Lăn lên trái"><svg viewBox="0 0 24 24"><path d="M18 18L6 6M6 15V6h9"/></svg></button><button data-d="L" aria-label="Lăn lên phải"><svg viewBox="0 0 24 24"><path d="M6 18L18 6M9 6h9v9"/></svg></button>
+     <button data-d="X" aria-label="Lăn xuống trái"><svg viewBox="0 0 24 24"><path d="M18 6L6 18M6 9v9h9"/></svg></button><button data-d="P" aria-label="Lăn xuống phải"><svg viewBox="0 0 24 24"><path d="M6 6L18 18M18 9v9H9"/></svg></button></div>
+    <div class="chon"><button id="blox-giai">Để máy giải</button><button id="blox-lai">Chơi lại</button><p id="blox-tin" role="status">0 bước</p></div></div>
+  </div>
+ </article>
+
+ <article class="the vien nguoc" style="--mau:#ee9a8e">
+  <div class="ke"><h2>Griductive</h2>
+   <p>Game suy luận 12 màn: đọc manh mối, kết luận ai có tội, ai vô tội. Không được đoán, vì bộ giải logic bên trong bắt bẻ từng câu.</p>
+   <p class="nho">Python, PySide6, bộ giải SAT tự viết. Đồ án nhóm 5 người.</p>
+   <p class="thu">Chọn một người rồi kết luận. Mít đã được minh oan.</p></div>
+  <div class="hinh" id="vu-an"><div class="nghi" id="nghi"></div>
+   <div class="chon"><button data-k="1">Có tội</button><button data-k="0">Vô tội</button><button id="xu-lai">Xử lại</button></div>
+   <p class="tin" id="tin-an" role="status">Chọn một người trước đã.</p></div>
+ </article>
+
+ <article class="the vien" style="--mau:#c6a5de">
+  <div class="ke"><h2>CineMood</h2>
+   <p>Web phim gợi ý theo tâm trạng: hôm nay thấy sao thì xem phim đó, kèm nhật ký và đánh giá.</p>
+   <p class="nho">Python, Django. Đồ án nhóm, đã xong phần tài khoản, phần gợi ý đang thiết kế.</p>
+   <p class="thu">Kéo thanh tâm trạng xem cuộn phim chạy.</p></div>
+  <div class="hinh" id="phim">
+   <svg class="mat-phim" viewBox="0 0 200 130" aria-hidden="true"><path class="mau" style="fill:#f2b03d" d="M108 12C146 12 168 38 168 70C168 102 144 126 108 126C70 126 48 102 48 70C48 36 72 12 108 12Z"/><path class="net" d="M100 5C138 5 160 32 160 64C160 96 136 120 100 120C62 120 40 96 40 64C40 30 64 5 100 5Z"/><ellipse cx="82" cy="52" rx="6" ry="9"/><ellipse cx="120" cy="52" rx="6" ry="9"/><path class="net" id="mieng" d="M72 86Q101 86 130 86"/><path class="net" id="may-trai" d="M72 36L92 36"/><path class="net" id="may-phai" d="M110 36L130 36"/></svg>
+   <label for="tam-trang" id="ten-tam">Bình thường</label>
+   <input type="range" id="tam-trang" min="0" max="4" step="0.01" value="2">
+   <div class="cuon"><div class="dai" id="dai"></div></div>
+  </div>
+ </article>
+
+ <article class="the vien nguoc" style="--mau:#86cdbf">
+  <div class="ke"><h2>Game caro</h2>
+   <p>Đồ án đầu tay hồi năm nhất: caro chạy trong cửa sổ dòng lệnh, có lưu ván, âm thanh và hai thứ tiếng.</p>
+   <p class="nho">C++. Làm cùng nhóm 5 người, mình lo luật chơi.</p>
+   <p><a class="lien" href="https://github.com/GiaBao264/Team2-S1Y1-24CTT3-CSLT-HCMUS">Xem mã trên GitHub</a></p>
+   <p class="thu">Bạn đánh X. Năm quân liền là thắng.</p></div>
+  <div class="hinh" id="caro"><div class="ban giay" id="ban-caro" role="group" aria-label="Bàn caro, chọn ô bằng phím mũi tên"></div>
+   <div class="chon"><button id="caro-lai">Ván mới</button><p id="caro-tin" role="status">Tới lượt bạn.</p></div></div>
+ </article>
+</section>
+
+<section class="dan le">
+ <div class="vien hop-dan" style="--mau:#2a2032" id="dan">
+  <h2>Mỏi mắt thì đánh đàn</h2>
+  <div class="phim-dan" id="phim-dan" role="group" aria-label="Đàn piano, chọn phím bằng mũi tên trái phải"></div>
+  <div class="chon"><button id="tu-dan">Nghe một đoạn</button><p>“Khúc hoan ca” của Beethoven</p></div>
+ </div>
+</section>
+
+<footer class="ket le">
+ <svg viewBox="0 0 900 190" role="img" aria-label="Cảm ơn đã ghé!"><text id="cam-on" x="450" y="130" text-anchor="middle">Cảm ơn đã ghé!</text></svg>
+ <span id="cuoi-net"></span>
+ <a class="nut" href="https://github.com/GiaBao264"><span>GitHub của mình</span></a>
+</footer>
+</main>
+<script src="logic.js"></script>
 <script src="app.js"></script>
+<script src="du-an.js"></script>
 </body>
 </html>
